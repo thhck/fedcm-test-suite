@@ -2,7 +2,8 @@ const idpHost = process.env.FEDCM_IDP_HOST || 'http://idp-1.localhost:8080';
 const clientId = process.env.FEDCM_CLIENT_ID || 'yourClientID'
 const clientOrigin = process.env.FEDCM_CLIENT_ORIGIN || 'http://localhost:7080'
 export const authCookie = process.env.FEDCM_IDP_AUTH_COOKIE || "";
-console.log(`using auth cookie ${authCookie}`)
+const nonce = process.env.FEDCM_IDP_NONCE || "";
+console.log(`using auth cookie |${authCookie}|`)
 
 describe('Identity Provider HTTP API', () => {
   const wellKnownUrl = `${idpHost}/.well-known/web-identity`;
@@ -125,7 +126,6 @@ describe('Identity Provider HTTP API', () => {
       });
     })
 
-    describe.skip('TODO: wip identity assertion endpoint', () => {
     describe('identity assertion endpoint', () => {
       // id_assertion_endpoint | cookies: yes | client_id: yes | origin: yes
       it('should return identity assertion', async () => {
@@ -134,7 +134,7 @@ describe('Identity Provider HTTP API', () => {
         const dataAccount = await responseAccount.json() as IdentityProviderAccountList;
         const accountId = dataAccount.accounts[0].id
         const idAssertionEndpointURL = `${idpHost}${idpApiConfig.id_assertion_endpoint}`;
-        const nonce = Math.floor(Math.random() * 10e10).toString();
+        // const nonce = Math.floor(Math.random() * 10e10).toString();
         const response = await fetch(idAssertionEndpointURL,
           withAuthCookie(
             withOriginHeader(
@@ -157,6 +157,11 @@ describe('Identity Provider HTTP API', () => {
         expect(response.status).toBe(200);
         expect(data.token).toEqual(expect.any(String));
       });
+      it.skip('should return a valid token. This is will vary depending on your IdP and RS, please implement this test on your own.', async () => {})
+    })
+    describe('Disconnect endpoint', () => {
+      // as the token validity, this might by hard to test
+      it.skip('TODO should disconnect from logged session.', async () => {});
     })
   })
 });
